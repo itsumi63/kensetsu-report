@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建設業界 市場調査レポート 2025</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        * { font-family: 'Noto Sans JP', sans-serif; }
+        body { background: #f8fafb; }
+        #report { width: 210mm; height: auto; margin: 20px auto; padding: 20px; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: visible; }
+        
+        /* スマホ対応：画面幅 600px 未満 */
+        @media (max-width: 599px) {
+            body { background: white; }
+            #report { width: 100%; height: auto; margin: 0; padding: 12px; box-shadow: none; }
+            .header h1 { font-size: 16px; }
+            .header p { font-size: 10px; }
+            .summary-cards { grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+            .card { padding: 6px; }
+            .card h3 { font-size: 10px; margin-bottom: 3px; }
+            .card .value { font-size: 14px; }
+            .card .unit { font-size: 8px; }
+            .charts-section { grid-template-columns: 1fr; height: auto; gap: 6px; margin-bottom: 12px; }
+            .chart-container { height: 150px; padding: 4px; }
+            .chart-container h4 { font-size: 10px; margin-bottom: 3px; }
+            canvas { max-height: 140px !important; }
+            .table-section { margin-bottom: 6px; }
+            .table-section h3 { font-size: 11px; margin-bottom: 6px; margin-top: 6px; }
+            table { font-size: 9px; }
+            th { padding: 6px 4px; }
+            td { padding: 4px 3px; }
+            .analysis-box { padding: 5px; font-size: 9px; max-height: 40px; }
+            .footer { font-size: 8px; }
+            .controls { margin-bottom: 10px; padding: 8px; }
+            .btn { padding: 6px 12px; font-size: 11px; }
+        }
+        
+        @media print { body { background: white; } #report { width: 100%; height: auto; margin: 0; padding: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: visible; } .no-print { display: none !important; } }
+        
+        .header { border-bottom: 3px solid #1e40af; padding-bottom: 10px; margin-bottom: 10px; background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .header h1 { color: white; font-size: 22px; font-weight: 700; margin: 0; }
+        .header p { color: #dbeafe; font-size: 11px; margin: 3px 0 0 0; }
+        
+        .summary-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .card { background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%); border-left: 4px solid #1e40af; padding: 8px; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .card h3 { font-size: 10px; color: #1e3a8a; margin: 0 0 4px 0; font-weight: 600; line-height: 1.2; }
+        .card .value { font-size: 16px; font-weight: 700; color: #1e40af; margin: 0; }
+        .card .unit { font-size: 9px; color: #1e40af; margin-top: 1px; }
+        
+        .charts-section { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; height: 100px; }
+        .chart-container { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; padding: 6px; position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .chart-container h4 { font-size: 11px; font-weight: 600; color: #1e3a8a; margin: 0 0 4px 0; }
+        canvas { max-height: 95px !important; }
+        
+        .table-section { margin-bottom: 8px; flex-shrink: 0; padding: 0; }
+        .table-section h3 { font-size: 11px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px; margin-top: 8px; padding: 0; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 9px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        th { padding: 8px 5px; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        td { padding: 6px 5px; border-bottom: 1px solid #e5e7eb; }
+        
+        .analysis-box { background: #eff6ff; border-left: 3px solid #1e40af; padding: 6px; font-size: 9px; line-height: 1.3; color: #1e3a8a; border-radius: 2px; margin-bottom: 6px; max-height: 35px; overflow-y: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .analysis-box[contenteditable] { cursor: text; outline: none; }
+        .analysis-box[contenteditable]:hover { background: #e0e7ff; }
+        
+        .footer { margin-top: auto; padding-top: 6px; border-top: 1px solid #e5e7eb; font-size: 8px; color: #6b7280; line-height: 1.2; }
+        
+        .controls { margin-bottom: 16px; padding: 12px; background: #f3f4f6; border-radius: 4px; display: flex; gap: 8px; align-items: center; }
+        .btn { padding: 8px 16px; background: #1e40af; color: white; border: none; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+        .btn:hover { background: #1e3a8a; }
+        .btn-warning { background: #d97706; }
+        .btn-warning:hover { background: #b45309; }
+    </style>
+</head>
+<body>
+    <div class="controls no-print">
+        <button class="btn btn-warning" onclick="exportPDF()">📄 PDF保存</button>
+        <button class="btn" onclick="window.print()">🖨️ 印刷</button>
+        <span style="font-size: 12px; color: #374151;">✅ 完全版（2016-2025年の実績データ）</span>
+    </div>
+
+    <div id="report">
+        <div class="header">
+            <h1>建設業界 市場構造・動向調査</h1>
+            <p id="reportDate">作成日：<span id="today"></span></p>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card">
+                <h3>2025年度<br>建設投資見通し</h3>
+                <p class="value" id="summary1">75.6</p>
+                <p class="unit">兆円</p>
+            </div>
+            <div class="card">
+                <h3>2023年度<br>市場規模</h3>
+                <p class="value" id="summary2">71.5</p>
+                <p class="unit">兆円</p>
+            </div>
+            <div class="card">
+                <h3>GDPに占める<br>建設業の割合</h3>
+                <p class="value" id="summary3">5.7</p>
+                <p class="unit">%</p>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-container">
+                <h4>📊 建設投資の推移（2016-2025）</h4>
+                <canvas id="chartTrend"></canvas>
+            </div>
+            <div class="chart-container">
+                <h4>🏢 企業規模別 売上シェア（2023年）</h4>
+                <canvas id="chartSize"></canvas>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h3>主要業種の市場規模（2023年）</h3>
+            <table>
+                <tr style="background: #1e40af; color: white; font-weight: 700;">
+                    <th style="padding: 8px 5px; text-align: left;">業種</th>
+                    <th style="padding: 8px 5px; text-align: right;">市場規模（百万円）</th>
+                </tr>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-section">
+            <h3>企業規模別 企業数（2023年）</h3>
+            <table>
+                <tr style="background: #1e40af; color: white; font-weight: 700;">
+                    <th style="padding: 8px 5px; text-align: left;">企業規模</th>
+                    <th style="padding: 8px 5px; text-align: right;">企業数</th>
+                </tr>
+                <tbody id="companyCountTable">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-section">
+            <h3>人件費率の推移（2016-2023）</h3>
+            <canvas id="chartLaborCost" style="height: 80px;"></canvas>
+        </div>
+
+        <div class="table-section">
+            <h3>市場分析</h3>
+            <div class="analysis-box" contenteditable="true" id="analysisBox">2016年から2023年にかけて、建設投資は着実に増加。小規模企業（5-99名）が企業数の約99%を占める一方で、売上シェアは50%程度に留まる。人件費率は約70%で推移。2023年の売上は約144兆円に達し、社会インフラの強化と民間投資の拡大が市場を牽引している。</div>
+        </div>
+
+        <div class="footer">
+            <div><strong>出典：</strong>国土交通省「建設投資見通し」/ 内閣府「国民経済計算」 / e-Stat「建設工事受注動態統計」</div>
+        </div>
+    </div>
+
+    <script>
+        const DATA = [
+            {年度: "2016", 建設投資総計: "587399", 建築投資: "383061", 土木投資: "204338", 企業数_5名未満: "57969", 企業数_5_19名: "106705", 企業数_20_99名: "30845", 企業数_100名以上: "5409", 売上シェア_5名未満: "2.99", 売上シェア_5_19名: "19.10", 売上シェア_20_99名: "24.56", 売上シェア_100名以上: "53.34", 業種_土木一式: "25649494", 業種_建築一式: "26120556", 業種_職別: "12515617", 業種_設備: "22289832", 人件費率: "67.73", GDP比率: "6.45"},
+            {年度: "2017", 建設投資総計: "613251", 建築投資: "408592", 土木投資: "204659", 企業数_5名未満: "56676", 企業数_5_19名: "98666", 企業数_20_99名: "30512", 企業数_100名以上: "5386", 売上シェア_5名未満: "3.04", 売上シェア_5_19名: "18.01", 売上シェア_20_99名: "24.95", 売上シェア_100名以上: "54.00", 業種_土木一式: "25747545", 業種_建築一式: "27138397", 業種_職別: "12967354", 業種_設備: "21983868", 人件費率: "67.70", GDP比率: "6.40"},
+            {年度: "2018", 建設投資総計: "618271", 建築投資: "404856", 土木投資: "213415", 企業数_5名未満: "56045", 企業数_5_19名: "99163", 企業数_20_99名: "29831", 企業数_100名以上: "5691", 売上シェア_5名未満: "2.84", 売上シェア_5_19名: "18.12", 売上シェア_20_99名: "23.06", 売上シェア_100名以上: "55.98", 業種_土木一式: "27048327", 業種_建築一式: "27086781", 業種_職別: "13190109", 業種_設備: "23723489", 人件費率: "71.18", GDP比率: "6.22"},
+            {年度: "2019", 建設投資総計: "623280", 建築投資: "401817", 土木投資: "221463", 企業数_5名未満: "60834", 企業数_5_19名: "103429", 企業数_20_99名: "30270", 企業数_100名以上: "5746", 売上シェア_5名未満: "3.00", 売上シェア_5_19名: "18.73", 売上シェア_20_99名: "23.33", 売上シェア_100名以上: "54.95", 業種_土木一式: "27133369", 業種_建築一式: "29530198", 業種_職別: "13732029", 業種_設備: "24310312", 人件費率: "69.88", GDP比率: "6.08"},
+            {年度: "2020", 建設投資総計: "627597", 建築投資: "377604", 土木投資: "249993", 企業数_5名未満: "170911", 企業数_5_19名: "153232", 企業数_20_99名: "38095", 企業数_100名以上: "7109", 売上シェア_5名未満: "6.04", 売上シェア_5_19名: "22.02", 売上シェア_20_99名: "24.19", 売上シェア_100名以上: "47.75", 業種_土木一式: "30990130", 業種_建築一式: "43037217", 業種_職別: "21947979", 業種_設備: "32113995", 人件費率: "70.64", GDP比率: "6.05"},
+            {年度: "2021", 建設投資総計: "651659", 建築投資: "405812", 土木投資: "245847", 企業数_5名未満: "138415", 企業数_5_19名: "182668", 企業数_20_99名: "44794", 企業数_100名以上: "7853", 売上シェア_5名未満: "4.14", 売上シェア_5_19名: "22.61", 売上シェア_20_99名: "25.05", 売上シェア_100名以上: "48.20", 業種_土木一式: "29594211", 業種_建築一式: "44763419", 業種_職別: "21509426", 業種_設備: "32746976", 人件費率: "71.56", GDP比率: "5.87"},
+            {年度: "2022", 建設投資総計: "678478", 建築投資: "427717", 土木投資: "250761", 企業数_5名未満: "136196", 企業数_5_19名: "188615", 企業数_20_99名: "44136", 企業数_100名以上: "8012", 売上シェア_5名未満: "4.23", 売上シェア_5_19名: "23.01", 売上シェア_20_99名: "23.86", 売上シェア_100名以上: "48.90", 業種_土木一式: "30742950", 業種_建築一式: "49504861", 業種_職別: "22791081", 業種_設備: "32482356", 人件費率: "71.38", GDP比率: "5.73"},
+            {年度: "2023", 建設投資総計: "714700", 建築投資: "458900", 土木投資: "255800", 企業数_5名未満: "140301", 企業数_5_19名: "195385", 企業数_20_99名: "47272", 企業数_100名以上: "8301", 売上シェア_5名未満: "3.87", 売上シェア_5_19名: "21.97", 売上シェア_20_99名: "24.86", 売上シェア_100名以上: "49.30", 業種_土木一式: "34110948", 業種_建築一式: "52206269", 業種_職別: "25049201", 業種_設備: "37188449", 人件費率: "70.77", GDP比率: "5.71"},
+            {年度: "2024", 建設投資総計: "732100", 建築投資: "472300", 土木投資: "259800", 人件費率: "42.67", GDP比率: "5.33"},
+            {年度: "2025", 建設投資総計: "755700", 建築投資: "492000", 土木投資: "263700", GDP比率: "0"}
+        ];
+
+        let chartTrend = null;
+        let chartSize = null;
+        let chartLaborCost = null;
+
+        function initDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const date = String(today.getDate()).padStart(2, '0');
+            document.getElementById('today').textContent = `${year}年${month}月${date}日`;
+        }
+
+        function renderReport() {
+            const data = DATA;
+            const latestData = data[data.length - 1];
+            const data2023 = data.find(d => d['年度'] === '2023');
+
+            document.getElementById('summary1').textContent = (parseFloat(latestData['建設投資総計']) / 10000).toFixed(1);
+            document.getElementById('summary2').textContent = (parseFloat(data2023['建設投資総計']) / 10000).toFixed(1);
+            document.getElementById('summary3').textContent = (parseFloat(data2023['GDP比率']) || 5.7).toFixed(1);
+
+            renderTrendChart(data);
+            renderSizeChart(data2023);
+            renderTable(data2023);
+            renderCompanyCountTable(data2023);
+            renderLaborCostChart(data);
+        }
+
+        function renderTrendChart(data) {
+            const ctx = document.getElementById('chartTrend').getContext('2d');
+            const labels = data.map(d => d['年度']);
+            const total = data.map(d => (parseFloat(d['建設投資総計']) / 10000) || 0);
+            const building = data.map(d => (parseFloat(d['建築投資']) / 10000) || 0);
+            const civil = data.map(d => (parseFloat(d['土木投資']) / 10000) || 0);
+
+            if (chartTrend) chartTrend.destroy();
+            chartTrend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {label: '総計', data: total, borderColor: '#1e40af', backgroundColor: 'rgba(30, 64, 175, 0.1)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#1e40af'},
+                        {label: '建築', data: building, borderColor: '#3b82f6', borderWidth: 1.5, fill: false, tension: 0.4, pointRadius: 2, pointBackgroundColor: '#3b82f6'},
+                        {label: '土木', data: civil, borderColor: '#93c5fd', borderWidth: 1.5, fill: false, tension: 0.4, pointRadius: 2, pointBackgroundColor: '#93c5fd'}
+                    ]
+                },
+                options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: true, position: 'top', labels: {font: {size: 9}, padding: 6, usePointStyle: true}}}, scales: {y: {beginAtZero: true, max: 80, ticks: {font: {size: 8}, stepSize: 10}}, x: {ticks: {font: {size: 8}}}}}
+            });
+        }
+
+        function renderSizeChart(data) {
+            const ctx = document.getElementById('chartSize').getContext('2d');
+            const sizes = ['5名未満', '5-19名', '20-99名', '100名以上'];
+            const values = [parseFloat(data['売上シェア_5名未満']) || 0, parseFloat(data['売上シェア_5_19名']) || 0, parseFloat(data['売上シェア_20_99名']) || 0, parseFloat(data['売上シェア_100名以上']) || 0];
+
+            if (chartSize) chartSize.destroy();
+            chartSize = new Chart(ctx, {
+                type: 'doughnut',
+                data: {labels: sizes, datasets: [{data: values, backgroundColor: ['#93c5fd', '#3b82f6', '#1e40af', '#1e3a8a'], borderColor: '#fff', borderWidth: 2}]},
+                options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'right', labels: {font: {size: 9}, padding: 8, usePointStyle: true}}}}
+            });
+        }
+
+        function renderTable(data) {
+            const industries = [{name: '土木一式', key: '業種_土木一式'}, {name: '建築一式', key: '業種_建築一式'}, {name: '職別工事', key: '業種_職別'}, {name: '設備工事', key: '業種_設備'}];
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            industries.forEach((ind, idx) => {
+                const value = parseFloat(data[ind.key]) || 0;
+                const bgColor = idx % 2 === 0 ? '' : ' style="background: #f3f4f6;"';
+                tbody.innerHTML += `<tr${bgColor}><td style="padding: 6px 5px;">${ind.name}</td><td style="padding: 6px 5px; text-align: right;">${value.toLocaleString('ja-JP')}</td></tr>`;
+            });
+        }
+
+        function renderCompanyCountTable(data) {
+            const sizes = ['5名未満', '5-19名', '20-99名', '100名以上'];
+            const keys = ['企業数_5名未満', '企業数_5_19名', '企業数_20_99名', '企業数_100名以上'];
+            const tbody = document.getElementById('companyCountTable');
+            tbody.innerHTML = '';
+            sizes.forEach((size, idx) => {
+                const value = parseFloat(data[keys[idx]]) || 0;
+                const bgColor = idx % 2 === 0 ? '' : ' style="background: #f3f4f6;"';
+                tbody.innerHTML += `<tr${bgColor}><td style="padding: 6px 5px;">${size}</td><td style="padding: 6px 5px; text-align: right;">${value.toLocaleString('ja-JP')}</td></tr>`;
+            });
+        }
+
+        function renderLaborCostChart(data) {
+            const ctx = document.getElementById('chartLaborCost').getContext('2d');
+            const labels = data.map(d => d['年度']);
+            const values = data.map(d => parseFloat(d['人件費率']) || 0);
+
+            if (chartLaborCost) chartLaborCost.destroy();
+
+            chartLaborCost = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '人件費率',
+                        data: values,
+                        borderColor: '#d97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 2,
+                        pointBackgroundColor: '#d97706'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {font: {size: 9}, padding: 6, usePointStyle: true}
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 40,
+                            max: 75,
+                            ticks: {font: {size: 8}}
+                        },
+                        x: {
+                            ticks: {font: {size: 8}}
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportPDF() {
+            const element = document.getElementById('report');
+            const opt = {margin: 0, filename: 'construction_market_report.pdf', image: {type: 'jpeg', quality: 0.98}, html2canvas: {scale: 2}, jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'}};
+            html2pdf().set(opt).save().html(element);
+        }
+
+        window.addEventListener('load', () => {
+            initDate();
+            renderReport();
+        });
+    </script>
+</body>
+</html>
